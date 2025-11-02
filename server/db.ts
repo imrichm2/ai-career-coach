@@ -89,4 +89,78 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// Career Coach Database Helpers
+
+import { careerAnalyses, InsertCareerAnalysis, InsertResume, InsertRewrittenResume, resumes, rewrittenResumes } from "../drizzle/schema";
+import { desc } from "drizzle-orm";
+
+/**
+ * Resume operations
+ */
+export async function createResume(resume: InsertResume) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(resumes).values(resume);
+  return result;
+}
+
+export async function getUserResumes(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(resumes).where(eq(resumes.userId, userId)).orderBy(desc(resumes.createdAt));
+}
+
+export async function getResumeById(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const result = await db.select().from(resumes).where(eq(resumes.id, id)).limit(1);
+  return result.length > 0 ? result[0] : null;
+}
+
+/**
+ * Career analysis operations
+ */
+export async function createCareerAnalysis(analysis: InsertCareerAnalysis) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(careerAnalyses).values(analysis);
+  return result;
+}
+
+export async function getUserAnalyses(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(careerAnalyses).where(eq(careerAnalyses.userId, userId)).orderBy(desc(careerAnalyses.createdAt));
+}
+
+export async function getAnalysisById(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const result = await db.select().from(careerAnalyses).where(eq(careerAnalyses.id, id)).limit(1);
+  return result.length > 0 ? result[0] : null;
+}
+
+/**
+ * Rewritten resume operations
+ */
+export async function createRewrittenResume(rewrittenResume: InsertRewrittenResume) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(rewrittenResumes).values(rewrittenResume);
+  return result;
+}
+
+export async function getRewrittenResumeByAnalysisId(analysisId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const result = await db.select().from(rewrittenResumes).where(eq(rewrittenResumes.analysisId, analysisId)).limit(1);
+  return result.length > 0 ? result[0] : null;
+}
