@@ -5,12 +5,18 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import Upload from "./pages/Upload";
+import Analyze from "./pages/Analyze";
+import Rewrite from "./pages/Rewrite";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
-      <Route path={"/"} component={Home} />
+      <Route path={"/"} component={Upload} />
+      <Route path="/upload" component={Upload} />
+      <Route path="/analyze/:resumeId" component={Analyze} />
+      <Route path="/rewrite/:analysisId" component={Rewrite} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
