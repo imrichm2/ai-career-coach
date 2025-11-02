@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useRoute, useLocation } from "wouter";
+import { useRoute, useLocation, Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { 
@@ -13,12 +13,17 @@ import {
 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { getLoginUrl } from "@/const";
 
 export default function Analyze() {
   const [, params] = useRoute("/analyze/:resumeId");
   const [, setLocation] = useLocation();
   const resumeId = params?.resumeId ? parseInt(params.resumeId) : null;
   const [analysisId, setAnalysisId] = useState<number | null>(null);
+  const [showSaveDialog, setShowSaveDialog] = useState(false);
+  const [scenarioName, setScenarioName] = useState("");
+  const { isAuthenticated } = useAuth();
 
   // Fetch resume data
   const { data: resume, isLoading: resumeLoading } = trpc.career.getResume.useQuery(
@@ -52,6 +57,30 @@ export default function Analyze() {
     if (analysisId) {
       setLocation(`/rewrite/${analysisId}`);
     }
+  };
+
+  const saveScenarioMutation = trpc.career.saveScenario.useMutation({
+    onSuccess: () => {
+      toast.success("Scenario saved! You can compare it with others.");
+      setShowSaveDialog(false);
+      setScenarioName("");
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    }
+  });
+
+  const handleSaveScenario = async () => {
+    if (!scenarioName.trim()) {
+      toast.error("Please enter a scenario name");
+      return;
+    }
+    if (!analysisId) return;
+    
+    await saveScenarioMutation.mutateAsync({
+      analysisId,
+      scenarioName: scenarioName.trim()
+    });
   };
 
   if (resumeLoading) {
@@ -273,20 +302,100 @@ export default function Analyze() {
               </div>
             </Card>
 
-            {/* CTA for Resume Rewrite */}
-            <div className="text-center pt-8">
-              <Button
-                size="lg"
-                onClick={handleRewriteResume}
-                className="bg-primary text-primary-foreground hover:bg-primary/90 px-8"
-              >
-                Generate Tailored Resume
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-              <p className="text-sm text-muted-foreground mt-4">
-                Get a rewritten resume optimized for your target role
+            {/* CTA for Resume Rewrite and Save Scenario */}
+            <div className="text-center pt-8 space-y-4">
+              <div className="flex gap-4 justify-center flex-wrap">
+                <Button
+                  size="lg"
+                  onClick={handleRewriteResume}
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 px-8"
+                >
+                  Generate Tailored Resume
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+                
+                {isAuthenticated ? (
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    onClick={() => setShowSaveDialog(true)}
+                    className="border-primary text-primary hover:bg-primary/10 px-8"
+                  >
+                    <CheckCircle2 className="w-4 h-4 mr-2" />
+                    Save Scenario
+                  </Button>
+                ) : (
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    asChild
+                    className="border-primary text-primary hover:bg-primary/10 px-8"
+                  >
+                    <a href={getLoginUrl()}>
+                      <CheckCircle2 className="w-4 h-4 mr-2" />
+                      Login to Save
+                    </a>
+                  </Button>
+                )}
+              </div>
+              
+              {isAuthenticated && (
+                <Link href="/compare">
+                  <Button variant="ghost" size="sm">
+                    View Saved Scenarios →
+                  </Button>
+                </Link>
+              )}
+              
+              <p className="text-sm text-muted-foreground">
+                Save this analysis to compare with other career paths
               </p>
             </div>
+
+            {/* Save Scenario Dialog */}
+            {showSaveDialog && (
+              <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={() => setShowSaveDialog(false)}>
+                <Card className="p-8 max-w-md mx-4" onClick={(e) => e.stopPropagation()}>
+                  <h3 className="text-xl font-semibold mb-4">Save Career Scenario</h3>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Give this career path a name so you can compare it with others later.
+                  </p>
+                  <input
+                    type="text"
+                    value={scenarioName}
+                    onChange={(e) => setScenarioName(e.target.value)}
+                    placeholder="e.g., AI Engineer Path"
+                    className="w-full px-4 py-2 border border-border rounded-lg mb-4"
+                    autoFocus
+                  />
+                  <div className="flex gap-3 justify-end">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setShowSaveDialog(false);
+                        setScenarioName("");
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      onClick={handleSaveScenario}
+                      disabled={saveScenarioMutation.isPending}
+                      className="bg-primary text-primary-foreground hover:bg-primary/90"
+                    >
+                      {saveScenarioMutation.isPending ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Saving...
+                        </>
+                      ) : (
+                        "Save Scenario"
+                      )}
+                    </Button>
+                  </div>
+                </Card>
+              </div>
+            )}
           </div>
         )}
       </main>

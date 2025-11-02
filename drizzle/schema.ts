@@ -79,3 +79,19 @@ export const rewrittenResumes = mysqlTable("rewritten_resumes", {
 
 export type RewrittenResume = typeof rewrittenResumes.$inferSelect;
 export type InsertRewrittenResume = typeof rewrittenResumes.$inferInsert;
+
+/**
+ * Saved scenarios for comparison
+ */
+export const savedScenarios = mysqlTable("saved_scenarios", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("user_id").notNull(),
+  analysisId: int("analysis_id").notNull(),
+  scenarioName: varchar("scenario_name", { length: 255 }).notNull(),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+});
+
+export type SavedScenario = typeof savedScenarios.$inferSelect;
+export type InsertSavedScenario = typeof savedScenarios.$inferInsert;

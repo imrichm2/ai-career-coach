@@ -53,3 +53,14 @@
 - [x] Show rewritten resume with download functionality
 - [x] Add progress indicators for AI processing
 - [x] Implement responsive design for all pages
+
+
+## Scenario Comparison Feature
+- [x] Add database schema for saved scenarios
+- [x] Create API endpoints for saving/loading scenarios
+- [x] Build scenario save functionality on analysis page
+- [x] Create comparison page with side-by-side view
+- [x] Add scenario management (rename, delete)
+- [x] Implement comparison table with key metrics
+- [x] Add visual indicators for better/worse metrics
+- [x] Create scenario selection interface

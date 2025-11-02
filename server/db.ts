@@ -164,3 +164,52 @@ export async function getRewrittenResumeByAnalysisId(analysisId: number) {
   const result = await db.select().from(rewrittenResumes).where(eq(rewrittenResumes.analysisId, analysisId)).limit(1);
   return result.length > 0 ? result[0] : null;
 }
+
+/**
+ * Saved Scenarios - for scenario comparison feature
+ */
+export async function createSavedScenario(data: {
+  userId: number;
+  analysisId: number;
+  scenarioName: string;
+  notes?: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const { savedScenarios } = await import("../drizzle/schema");
+  return await db.insert(savedScenarios).values(data);
+}
+
+export async function getUserSavedScenarios(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const { savedScenarios } = await import("../drizzle/schema");
+  return await db.select().from(savedScenarios).where(eq(savedScenarios.userId, userId));
+}
+
+export async function getSavedScenarioById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const { savedScenarios } = await import("../drizzle/schema");
+  const result = await db.select().from(savedScenarios).where(eq(savedScenarios.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateSavedScenario(id: number, data: { scenarioName?: string; notes?: string }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const { savedScenarios } = await import("../drizzle/schema");
+  return await db.update(savedScenarios).set(data).where(eq(savedScenarios.id, id));
+}
+
+export async function deleteSavedScenario(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const { savedScenarios } = await import("../drizzle/schema");
+  return await db.delete(savedScenarios).where(eq(savedScenarios.id, id));
+}

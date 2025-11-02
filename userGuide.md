@@ -36,7 +36,11 @@ Visit the homepage and "Click to upload or drag and drop" your resume file. The 
 
 After upload, click "Analyze Career Path" to see your personalized assessment. The results show your recommended target role in a Future Ready industry, projected growth rate, median salary, and skills you need to develop. You'll also see educational investment details including cost estimates and duration. This analysis takes 10-15 seconds to complete.
 
-**Step 3: Generate Tailored Resume**
+**Step 3: Save and Compare Scenarios**
+
+After viewing your analysis, click "Save Scenario" to store this career path (login required). Give it a memorable name like "AI Engineer Path" or "Data Scientist Route." Upload your resume again to explore different career options, then visit the Compare page to see up to three scenarios side-by-side. The comparison table shows growth rates, salaries, education costs, and skills gaps to help you choose the best path.
+
+**Step 4: Generate Tailored Resume**
 
 Click "Generate Tailored Resume" to create a rewritten version optimized for your target role. The AI restructures your experience to emphasize transferable skills and align with industry requirements. Click "Download Resume" to save the Markdown file, which you can convert to PDF or Word format using online tools.
 

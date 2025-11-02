@@ -9,7 +9,12 @@ import {
   getUserAnalyses,
   getAnalysisById,
   createRewrittenResume,
-  getRewrittenResumeByAnalysisId
+  getRewrittenResumeByAnalysisId,
+  createSavedScenario,
+  getUserSavedScenarios,
+  getSavedScenarioById,
+  updateSavedScenario,
+  deleteSavedScenario
 } from "./db";
 import { extractTextFromPDF, extractTextFromPlainText, randomSuffix, validateResumeFile } from "./fileUtils";
 import { parseResume } from "./resumeParser";
@@ -267,5 +272,115 @@ export const careerRouter = router({
       }
 
       return rewritten;
+    }),
+
+  /**
+   * Save a scenario for comparison
+   */
+  saveScenario: protectedProcedure
+    .input(z.object({ 
+      analysisId: z.number(),
+      scenarioName: z.string(),
+      notes: z.string().optional()
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const analysis = await getAnalysisById(input.analysisId);
+      
+      if (!analysis) {
+        throw new Error("Analysis not found");
+      }
+
+      if (analysis.userId !== ctx.user.id) {
+        throw new Error("Unauthorized");
+      }
+
+      const result = await createSavedScenario({
+        userId: ctx.user.id,
+        analysisId: input.analysisId,
+        scenarioName: input.scenarioName,
+        notes: input.notes
+      });
+
+      const insertId = (result as any).insertId || 0;
+      return {
+        success: true,
+        scenarioId: Number(insertId)
+      };
+    }),
+
+  /**
+   * Get user's saved scenarios
+   */
+  listScenarios: protectedProcedure
+    .query(async ({ ctx }) => {
+      return await getUserSavedScenarios(ctx.user.id);
+    }),
+
+  /**
+   * Get specific saved scenario
+   */
+  getScenario: protectedProcedure
+    .input(z.object({ scenarioId: z.number() }))
+    .query(async ({ ctx, input }) => {
+      const scenario = await getSavedScenarioById(input.scenarioId);
+      
+      if (!scenario) {
+        throw new Error("Scenario not found");
+      }
+
+      if (scenario.userId !== ctx.user.id) {
+        throw new Error("Unauthorized");
+      }
+
+      return scenario;
+    }),
+
+  /**
+   * Update saved scenario
+   */
+  updateScenario: protectedProcedure
+    .input(z.object({ 
+      scenarioId: z.number(),
+      scenarioName: z.string().optional(),
+      notes: z.string().optional()
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const scenario = await getSavedScenarioById(input.scenarioId);
+      
+      if (!scenario) {
+        throw new Error("Scenario not found");
+      }
+
+      if (scenario.userId !== ctx.user.id) {
+        throw new Error("Unauthorized");
+      }
+
+      await updateSavedScenario(input.scenarioId, {
+        scenarioName: input.scenarioName,
+        notes: input.notes
+      });
+
+      return { success: true };
+    }),
+
+  /**
+   * Delete saved scenario
+   */
+  deleteScenario: protectedProcedure
+    .input(z.object({ scenarioId: z.number() }))
+    .mutation(async ({ ctx, input }) => {
+      const scenario = await getSavedScenarioById(input.scenarioId);
+      
+      if (!scenario) {
+        throw new Error("Scenario not found");
+      }
+
+      if (scenario.userId !== ctx.user.id) {
+        throw new Error("Unauthorized");
+      }
+
+      await deleteSavedScenario(input.scenarioId);
+
+      return { success: true };
     })
 });
